@@ -204,9 +204,10 @@ local function Init()
 			["icon"] = StreamerMode:GetAddonIcon(),
 			["var"] = mmbtn,
 			["dbtab"] = STMOTABPC,
-			["vTT"] = {{format("|T%s:16:16:0:0|t StreamerMode by D4KiR", StreamerMode:GetAddonIcon()),"v" .. StreamerMode:GetVersion()}, {StreamerMode:Trans("LID_LEFTCLICK"), StreamerMode:Trans("LID_OPENSETTINGS")}, {StreamerMode:Trans("LID_RIGHTCLICK"), StreamerMode:Trans("LID_HIDEMINIMAPBUTTON")}},
+			["vTT"] = {{format("|T%s:16:16:0:0|t StreamerMode by D4KiR", StreamerMode:GetAddonIcon()),"v" .. StreamerMode:GetVersion()}, {StreamerMode:Trans("LID_LEFTCLICK"), StreamerMode:Trans("LID_OPENSETTINGS")}, {StreamerMode:Trans("LID_RIGHTCLICK"), StreamerMode:Trans("LID_OPENSETTINGS")}, {StreamerMode:Trans("LID_SHIFTRIGHTCLICK"), StreamerMode:Trans("LID_HIDEMINIMAPBUTTON")}},
 			["funcL"] = function() StreamerMode:ToggleSettings() end,
-			["funcR"] = function()
+			["funcR"] = function() StreamerMode:ToggleSettings() end,
+			["funcSR"] = function()
 				StreamerMode:SV(STMOTABPC, "SHOWMINIMAPBUTTON", false)
 				StreamerMode:HideMMBtn("StreamerMode")
 				StreamerMode:MSG("Minimap Button is now hidden.")
