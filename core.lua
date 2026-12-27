@@ -346,6 +346,34 @@ function StreamerMode:InitSettings()
 	else
 		sm_settings.renameeb:Show()
 	end
+
+	local discordUrl = "https://discord.gg/zmSX7WY67y"
+	local discordLabel = sm_settings:CreateFontString(nil, "OVERLAY", "GameFontNormal")
+	discordLabel:SetPoint("BOTTOMLEFT", sm_settings, "BOTTOMLEFT", 16, 16)
+	discordLabel:SetText("Discord")
+	local discordBox = CreateFrame("EditBox", "StreamerModeSettingsDiscord", sm_settings, "InputBoxTemplate")
+	discordBox:SetPoint("LEFT", discordLabel, "RIGHT", 10, 0)
+	discordBox:SetSize(220, 20)
+	discordBox:SetAutoFocus(false)
+	discordBox:SetText(discordUrl)
+	if discordBox.SetCursorPosition then discordBox:SetCursorPosition(0) end
+	discordBox:SetScript("OnTextChanged", function(sel, userInput)
+		if userInput then
+			sel:SetText(discordUrl)
+			sel:HighlightText()
+		end
+	end)
+	discordBox:SetScript("OnEditFocusGained", function(sel)
+		sel:SetText(discordUrl)
+		sel:HighlightText()
+	end)
+	discordBox:SetScript("OnEditFocusLost", function(sel)
+		if sel:GetText() ~= discordUrl then sel:SetText(discordUrl) end
+		sel:HighlightText(0, 0)
+	end)
+	discordBox:SetScript("OnEscapePressed", function(sel) sel:ClearFocus() end)
+	discordBox:SetScript("OnEnterPressed", function(sel) sel:ClearFocus() end)
+	sm_settings.Discord = discordBox
 end
 
 local function Slash()
