@@ -194,11 +194,21 @@ local inited = false
 local function Init()
 	if inited == false then
 		inited = true
+		STMOTAB = STMOTAB or {}
 		STMOTABPC = STMOTABPC or {}
 		STMOTABPC["charname"] = STMOTABPC["charname"] or "RENAMEME"
 		SM_CHARNAME = STMOTABPC["charname"]
 		StreamerMode:SetVersion()
 		StreamerMode:SetAddonOutput()
+		StreamerMode:InitLanguage({
+			["getDB"] = function() return STMOTAB end,
+			["key"] = "LANGUAGE"
+		})
+		StreamerMode:InitAddonDesign({
+			["getDB"] = function() return STMOTAB end,
+			["key"] = "DESIGN",
+			["default"] = "modern"
+		})
 		StreamerMode:CreateMinimapButton({
 			["name"] = "StreamerMode",
 			["icon"] = StreamerMode:GetAddonIcon(),
@@ -294,86 +304,86 @@ end
 
 local sm_settings = nil
 function StreamerMode:ToggleSettings()
-	if sm_settings then
-		if sm_settings:IsShown() then
-			sm_settings:Hide()
-		else
-			sm_settings:Show()
-		end
-	end
+	if sm_settings == nil then return end
+	sm_settings:Toggle()
 end
 
 function StreamerMode:InitSettings()
+	STMOTAB = STMOTAB or {}
+	STMOTABPC = STMOTABPC or {}
 	if STMOTABPC["HIDECHARACTERNAME"] == nil then STMOTABPC["HIDECHARACTERNAME"] = false end
 	if STMOTABPC["REPLACENAMESONGROUP"] == nil then STMOTABPC["REPLACENAMESONGROUP"] = true end
-	sm_settings = StreamerMode:CreateWindow({
-		["name"] = "StreamerMode",
+	sm_settings = StreamerMode:CreateUIWindow({
+		["name"] = "StreamerModeSettings",
 		["pTab"] = {"CENTER"},
-		["sw"] = 520,
-		["sh"] = 520,
-		["title"] = format("StreamerMode |T%s:16:16:0:0|t by |cff55d2ffD4KiR |T132115:16:16:0:0|t v%s", StreamerMode:GetAddonIcon(), StreamerMode:GetVersion())
+		["width"] = 560,
+		["height"] = 420,
+		["minWidth"] = 520,
+		["minHeight"] = 320,
+		["design"] = StreamerMode:GetDesign(),
+		["title"] = format("|T%s:16:16:0:0|t StreamerMode v%s", StreamerMode:GetAddonIcon(), StreamerMode:GetVersion())
 	})
 
-	local x = 15
-	local y = 10
-	StreamerMode:SetAppendX(x)
-	StreamerMode:SetAppendY(y)
-	StreamerMode:SetAppendParent(sm_settings)
-	StreamerMode:SetAppendTab(STMOTABPC)
-	StreamerMode:AppendCategory("GENERAL")
-	StreamerMode:AppendCheckbox("SHOWMINIMAPBUTTON", StreamerMode:GetWoWBuild() ~= "RETAIL", function()
-		if StreamerMode:GV(STMOTABPC, "SHOWMINIMAPBUTTON", StreamerMode:GetWoWBuild() ~= "RETAIL") then
-			StreamerMode:ShowMMBtn("StreamerMode")
-		else
-			StreamerMode:HideMMBtn("StreamerMode")
+	sm_settings:SuspendLayout()
+	sm_settings:AddSearch()
+	sm_settings:AddDiscordFooter("https://discord.gg/zmSX7WY67y")
+	sm_settings:AddCategory({
+		["label"] = "LID_GENERAL",
+		["key"] = "GENERAL",
+		["search"] = "GENERAL",
+		["level"] = 1
+	})
+	sm_settings:AddCheckbox({
+		["label"] = "LID_SHOWMINIMAPBUTTON",
+		["search"] = "SHOWMINIMAPBUTTON",
+		["value"] = StreamerMode:GV(STMOTABPC, "SHOWMINIMAPBUTTON", StreamerMode:GetWoWBuild() ~= "RETAIL"),
+		["func"] = function(value)
+			StreamerMode:SV(STMOTABPC, "SHOWMINIMAPBUTTON", value)
+			if value then
+				StreamerMode:ShowMMBtn("StreamerMode")
+			else
+				StreamerMode:HideMMBtn("StreamerMode")
+			end
 		end
-	end)
+	})
+	sm_settings:AddCheckbox({
+		["label"] = "LID_HIDECHARACTERNAME",
+		["search"] = "HIDECHARACTERNAME",
+		["value"] = StreamerMode:GV(STMOTABPC, "HIDECHARACTERNAME", false),
+		["func"] = function(value)
+			StreamerMode:SV(STMOTABPC, "HIDECHARACTERNAME", value)
+			if value then
+				sm_settings.renameeb:Hide()
+				Rename("", true)
+			else
+				sm_settings.renameeb:Show()
+				Rename(STMOTABPC["charname"])
+			end
 
-	StreamerMode:AppendCheckbox("HIDECHARACTERNAME", false, function(sel, val)
-		if val then
-			sm_settings.renameeb:Hide()
-			Rename("", true)
-		else
-			sm_settings.renameeb:Show()
-			Rename(STMOTABPC["charname"])
+			sm_settings:Layout()
 		end
-	end)
-
-	StreamerMode:AppendCheckbox("REPLACENAMESONGROUP", true)
-	_, sm_settings.renameeb = StreamerMode:AppendEditbox("charname", "RENAMEME", function(sel, val) Rename(val) end, x + 10)
+	})
+	sm_settings:AddCheckbox({
+		["label"] = "LID_REPLACENAMESONGROUP",
+		["search"] = "REPLACENAMESONGROUP",
+		["value"] = StreamerMode:GV(STMOTABPC, "REPLACENAMESONGROUP", true),
+		["func"] = function(value)
+			StreamerMode:SV(STMOTABPC, "REPLACENAMESONGROUP", value)
+		end
+	})
+	sm_settings.renameeb = sm_settings:AddEditbox({
+		["label"] = "LID_charname",
+		["search"] = "charname",
+		["value"] = StreamerMode:GV(STMOTABPC, "charname", "RENAMEME"),
+		["func"] = function(value) Rename(value) end
+	})
 	if STMOTABPC["HIDECHARACTERNAME"] then
 		sm_settings.renameeb:Hide()
 	else
 		sm_settings.renameeb:Show()
 	end
 
-	local discordUrl = "https://discord.gg/zmSX7WY67y"
-	local discordLabel = sm_settings:CreateFontString(nil, "OVERLAY", "GameFontNormal")
-	discordLabel:SetPoint("BOTTOMLEFT", sm_settings, "BOTTOMLEFT", 16, 16)
-	discordLabel:SetText("Discord")
-	local discordBox = CreateFrame("EditBox", "StreamerModeSettingsDiscord", sm_settings, "InputBoxTemplate")
-	discordBox:SetPoint("LEFT", discordLabel, "RIGHT", 10, 0)
-	discordBox:SetSize(220, 20)
-	discordBox:SetAutoFocus(false)
-	discordBox:SetText(discordUrl)
-	if discordBox.SetCursorPosition then discordBox:SetCursorPosition(0) end
-	discordBox:SetScript("OnTextChanged", function(sel, userInput)
-		if userInput then
-			sel:SetText(discordUrl)
-			sel:HighlightText()
-		end
-	end)
-	discordBox:SetScript("OnEditFocusGained", function(sel)
-		sel:SetText(discordUrl)
-		sel:HighlightText()
-	end)
-	discordBox:SetScript("OnEditFocusLost", function(sel)
-		if sel:GetText() ~= discordUrl then sel:SetText(discordUrl) end
-		sel:HighlightText(0, 0)
-	end)
-	discordBox:SetScript("OnEscapePressed", function(sel) sel:ClearFocus() end)
-	discordBox:SetScript("OnEnterPressed", function(sel) sel:ClearFocus() end)
-	sm_settings.Discord = discordBox
+	sm_settings:ResumeLayout()
 end
 
 local function Slash()
